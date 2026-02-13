@@ -690,6 +690,7 @@ GetFileBufferByFilePath (
                           &ImageBufferSize,
                           AuthenticationStatus
                           );
+        DEBUG ((DEBUG_INFO, "ReadSection returns %r\n", Status));
         if (EFI_ERROR (Status)) {
           //
           // Try a raw file, since a PE32 SECTION does not exist
@@ -708,6 +709,7 @@ GetFileBufferByFilePath (
                             &Attrib,
                             AuthenticationStatus
                             );
+          DEBUG ((DEBUG_INFO, "ReadFile returns %r\n", Status));
         }
       }
     }
@@ -721,6 +723,7 @@ GetFileBufferByFilePath (
   //
   DevicePathNode = OrigDevicePathNode;
   Status = gBS->LocateDevicePath (&gEfiSimpleFileSystemProtocolGuid, &DevicePathNode, &Handle);
+  DEBUG ((DEBUG_INFO, "SimpleFileSystem returns %r\n", Status));
   if (!EFI_ERROR (Status)) {
     Status = gBS->HandleProtocol (Handle, &gEfiSimpleFileSystemProtocolGuid, (VOID**)&Volume);
     if (!EFI_ERROR (Status)) {
@@ -728,6 +731,7 @@ GetFileBufferByFilePath (
       // Open the Volume to get the File System handle
       //
       Status = Volume->OpenVolume (Volume, &FileHandle);
+      DEBUG ((DEBUG_INFO, "OpenVolume returns %r\n", Status));
       if (!EFI_ERROR (Status)) {
         //
         // Duplicate the device path to avoid the access to unaligned device path node.
@@ -766,6 +770,7 @@ GetFileBufferByFilePath (
                                 EFI_FILE_MODE_READ,
                                 0
                                 );
+          DEBUG ((DEBUG_INFO, "Open returns %r\n", Status));
 
           //
           // Close the previous node
@@ -788,6 +793,7 @@ GetFileBufferByFilePath (
                                 &FileInfoSize,
                                 FileInfo
                                 );
+          DEBUG ((DEBUG_INFO, "GetInfo returns %r\n", Status));
 
           if (Status == EFI_BUFFER_TOO_SMALL) {
             FileInfo = AllocatePool (FileInfoSize);
@@ -817,6 +823,7 @@ GetFileBufferByFilePath (
                 //
                 ImageBufferSize = (UINTN)FileInfo->FileSize;
                 Status          = FileHandle->Read (FileHandle, &ImageBufferSize, ImageBuffer);
+                DEBUG ((DEBUG_INFO, "Read returns %r\n", Status));
               }
             }
           }
@@ -846,6 +853,7 @@ GetFileBufferByFilePath (
   if (!BootPolicy) {
     DevicePathNode = OrigDevicePathNode;
     Status = gBS->LocateDevicePath (&gEfiLoadFile2ProtocolGuid, &DevicePathNode, &Handle);
+    DEBUG ((DEBUG_INFO, "LoadFile2 returns %r\n", Status));
     if (!EFI_ERROR (Status)) {
       Status = gBS->HandleProtocol (Handle, &gEfiLoadFile2ProtocolGuid, (VOID**)&LoadFile2);
       if (!EFI_ERROR (Status)) {
@@ -887,6 +895,7 @@ GetFileBufferByFilePath (
   //
   DevicePathNode = OrigDevicePathNode;
   Status = gBS->LocateDevicePath (&gEfiLoadFileProtocolGuid, &DevicePathNode, &Handle);
+  DEBUG ((DEBUG_INFO, "LoadFile returns %r\n", Status));
   if (!EFI_ERROR (Status)) {
     Status = gBS->HandleProtocol (Handle, &gEfiLoadFileProtocolGuid, (VOID**)&LoadFile);
     if (!EFI_ERROR (Status)) {

@@ -63,7 +63,9 @@ FileHandleGetInfo (
                                &gEfiFileInfoGuid,
                                &FileInfoSize,
                                NULL);
+  DEBUG ((DEBUG_INFO, "FileHandleGetInfo->GetInfo (first) says %r\n", Status));
   if (Status == EFI_BUFFER_TOO_SMALL){
+    DEBUG ((DEBUG_INFO, "Bro??? want file size %d\n", FileInfoSize));
     //
     // error is expected.  getting size to allocate
     //
@@ -72,6 +74,7 @@ FileHandleGetInfo (
       //
       // now get the information
       //
+      DEBUG ((DEBUG_INFO, "Allocated %d bytes for actual get info call\n"));
       Status = FileHandle->GetInfo(FileHandle,
                                    &gEfiFileInfoGuid,
                                    &FileInfoSize,

@@ -380,10 +380,14 @@ FatCleanupVolume (
   )
 {
   EFI_STATUS  Status;
+  // How do FAT operations on the ESP possibly work when the volume is read-only??
+  return EfiStatus;
+
   //
   // Flag the OFile
   //
   if (OFile != NULL) {
+    DEBUG ((DEBUG_INFO, "FatCleanupVolume set volume error\n"));
     FatSetVolumeError (OFile, EfiStatus);
   }
   //
@@ -392,6 +396,7 @@ FatCleanupVolume (
   // volume be cleaned up even the volume is invalid.
   //
   FatCheckVolumeRef (Volume);
+  DEBUG ((DEBUG_INFO, "volume->valid? %d\n", Volume->Valid));
   if (Volume->Valid) {
     //
     // Update the free hint info. Volume->FreeInfoPos != 0

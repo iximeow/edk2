@@ -953,6 +953,9 @@ BmExpandPartitionDevicePath (
   //
   for (Index = 0; Index < BlockIoHandleCount; Index++) {
     BlockIoDevicePath = DevicePathFromHandle (BlockIoBuffer[Index]);
+    DEBUG ((DEBUG_INFO, "block io device path: "));
+    BmPrintDp(BlockIoDevicePath);
+    DEBUG ((DEBUG_INFO, "\n"));
     if (BlockIoDevicePath == NULL) {
       continue;
     }
@@ -1571,10 +1574,13 @@ BmGetNextLoadOptionDevicePath (
   // Boot from media device by adding a default file name \EFI\BOOT\BOOT{machine type short-name}.EFI
   //
   Node = FilePath;
+  DEBUG ((DEBUG_INFO, "expand: locating\n"));
   Status = gBS->LocateDevicePath (&gEfiSimpleFileSystemProtocolGuid, &Node, &Handle);
   if (EFI_ERROR (Status)) {
     Status = gBS->LocateDevicePath (&gEfiBlockIoProtocolGuid, &Node, &Handle);
   }
+
+  DEBUG ((DEBUG_INFO, "expand: located device path? %r\n", Status));
 
   if (!EFI_ERROR (Status) && IsDevicePathEnd (Node)) {
     return BmExpandMediaDevicePath (FilePath, FullPath);
@@ -1589,6 +1595,7 @@ BmGetNextLoadOptionDevicePath (
     // Expand the Harddrive device path
     //
     if (FullPath == NULL) {
+      DEBUG ((DEBUG_INFO, "expanding partition device path...\n"));
       return BmExpandPartitionDevicePath (FilePath);
     } else {
       return NULL;
@@ -1717,6 +1724,8 @@ BmReportLoadFailure (
   )
 {
   EFI_RETURN_STATUS_EXTENDED_DATA ExtendedData;
+
+  DEBUG ((DEBUG_WARN, "Failed to load or start boot image: %d\n", FailureStatus));
 
   if (!ReportErrorCodeEnabled ()) {
     return;
@@ -1872,6 +1881,7 @@ EfiBootManagerBoot (
     FilePath = NULL;
     EfiBootManagerConnectDevicePath (BootOption->FilePath, NULL);
     FileBuffer = BmGetNextLoadOptionBuffer (LoadOptionTypeBoot, BootOption->FilePath, &FilePath, &FileSize);
+    DEBUG ((DEBUG_INFO, "BmBootManagerBoot\n"));
     if (FileBuffer != NULL) {
       RamDiskDevicePath = BmGetRamDiskDevicePath (FilePath);
 

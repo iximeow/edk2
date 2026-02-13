@@ -526,6 +526,7 @@ FatSetOrGetInfo (
     } else {
       if (CompareGuid (Type, &gEfiFileInfoGuid)) {
         Status = FatGetFileInfo (OFile, BufferSize, Buffer);
+        DEBUG ((DEBUG_INFO, "FatGetFileInfo in FatGetInfo: %r\n", Status));
       }
 
       if (CompareGuid (Type, &gEfiFileSystemInfoGuid)) {
@@ -539,6 +540,7 @@ FatSetOrGetInfo (
   }
 
   Status = FatCleanupVolume (Volume, NULL, Status, NULL);
+  DEBUG ((DEBUG_INFO, "FatCleanupVolume in FatGetInfo: %r\n", Status));
 
   FatReleaseLock ();
   return Status;

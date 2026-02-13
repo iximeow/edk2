@@ -52,6 +52,7 @@ GetNvVarsFile (
   //
   Status = Fs->OpenVolume (Fs, &Root);
   if (EFI_ERROR (Status)) {
+    DEBUG ((DEBUG_INFO, "failed to open volume: %r\n", Status));
     return Status;
   }
 
@@ -99,6 +100,7 @@ NvVarsFileReadCheckup (
 
   FileInfo = FileHandleGetInfo (File);
   if (FileInfo == NULL) {
+    DEBUG ((DEBUG_INFO, "FileHandleGetInfo fail\n"));
     return;
   }
 
@@ -234,12 +236,14 @@ ReadNvVarsFile (
 
   NvVarsFileReadCheckup (File, &FileExists, &FileSize);
   if (FileSize == 0) {
+    DEBUG ((DEBUG_INFO, "NvVars file size was 0?\n"));
     FileHandleClose (File);
     return EFI_UNSUPPORTED;
   }
 
   FileContents = FileHandleReadToNewBuffer (File, FileSize);
   if (FileContents == NULL) {
+    DEBUG ((DEBUG_INFO, "NvVars FileContents was null?\n"));
     FileHandleClose (File);
     return EFI_UNSUPPORTED;
   }

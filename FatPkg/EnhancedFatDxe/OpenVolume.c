@@ -51,7 +51,12 @@ FatOpenVolume (
 
 Done:
 
+  DEBUG ((DEBUG_INFO, "FatCleanupVolume in FatOpenVolume\n"));
   Status = FatCleanupVolume (Volume, Volume->Root, Status, NULL);
+  DEBUG ((DEBUG_INFO, "... returns %r\n", Status));
+  if (EFI_ERROR (Status)) {
+    DEBUG ((DEBUG_INFO, "and This One is where it all goes bad :(\n"));
+  }
   FatReleaseLock ();
 
   return Status;

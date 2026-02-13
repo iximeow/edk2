@@ -1292,6 +1292,11 @@ BmGetNextLoadOptionBuffer (
   do {
     PreFullPath = CurFullPath;
     CurFullPath = BmGetNextLoadOptionDevicePath (FilePath, CurFullPath);
+    DEBUG ((DEBUG_INFO, "expand step: "));
+    BmPrintDp (FilePath);
+    DEBUG ((DEBUG_INFO, " -> CurFullPath="));
+    BmPrintDp (CurFullPath);
+    DEBUG ((DEBUG_INFO, "\n"));
     //
     // Only free the full path created *inside* this routine
     //
@@ -1302,7 +1307,9 @@ BmGetNextLoadOptionBuffer (
       break;
     }
     FileBuffer = GetFileBufferByFilePath (TRUE, CurFullPath, &LocalFileSize, &AuthenticationStatus);
+    DEBUG ((DEBUG_INFO, "file buffer: %p\n", FileBuffer));
     if ((FileBuffer != NULL) && !BmIsLoadOptionPeHeaderValid (Type, FileBuffer, LocalFileSize)) {
+      DEBUG ((DEBUG_INFO, "header not valid???\n"));
       //
       // Free the RAM disk file system if the load option is invalid.
       //
@@ -1321,6 +1328,7 @@ BmGetNextLoadOptionBuffer (
   } while (FileBuffer == NULL);
 
   if (FileBuffer == NULL) {
+    DEBUG ((DEBUG_INFO, "file buffer got nulled\n"));
     CurFullPath = NULL;
     LocalFileSize = 0;
   }
@@ -1395,6 +1403,7 @@ EfiBootManagerProcessLoadOption (
     Status      = EFI_INVALID_PARAMETER;
     PreFullPath = CurFullPath;
     FileBuffer  = BmGetNextLoadOptionBuffer (LoadOption->OptionType, LoadOption->FilePath, &CurFullPath, &FileSize);
+    DEBUG ((DEBUG_INFO, "in BmLoadOption.c\n"));
     if (PreFullPath != NULL) {
       FreePool (PreFullPath);
     }
